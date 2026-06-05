@@ -1,5 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { PrismaClient } = require(".prisma/client/index.js") as typeof import("@prisma/client");
+import { PrismaClient } from "../lib/generated/prisma";
 
 const prisma = new PrismaClient();
 

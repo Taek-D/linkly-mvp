@@ -45,3 +45,6 @@ next-env.d.ts
 /prisma/dev.db-journal
 *.db
 .env
+
+# prisma generated client (build artifact, regenerated from schema)
+/lib/generated
