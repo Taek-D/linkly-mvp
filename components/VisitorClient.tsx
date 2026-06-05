@@ -73,7 +73,7 @@ export default function VisitorClient(props: Props) {
       <div className="page-body">
         <div className="topbar">
           <button className="iconbtn" title="공유" onClick={onShare} type="button"><IconShare /></button>
-          <div className="iconbtn" title="알림"><IconBell /></div>
+          <div className="iconbtn" title="알림" aria-hidden="true"><IconBell /></div>
         </div>
 
         <div className="profile">
@@ -85,8 +85,8 @@ export default function VisitorClient(props: Props) {
           <div className="real-name">{props.displayName} · <b>댄스 클래스</b></div>
           <div className="tagline">{props.tagline}</div>
           <div className="socials">
-            {snsLinks.map((s, i) => (
-              <a className="social" key={i} href={s.url} title={s.type} target="_blank" rel="noreferrer">
+            {snsLinks.map((s) => (
+              <a className="social" key={s.url} href={s.url} title={s.type} target="_blank" rel="noreferrer">
                 {snsIcon(s.type)}
               </a>
             ))}
