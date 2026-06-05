@@ -68,6 +68,7 @@ export default function VisitorClient(props: Props) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setFieldErrors({});
     const input: InquiryInput = {
       className: selected,
       message,
@@ -113,7 +114,7 @@ export default function VisitorClient(props: Props) {
                 <div className="nd">{done.notifyStatus === "sent" ? "새 문의가 강사님의 Slack으로 즉시 전송되었습니다." : "문의가 접수되었습니다. 강사님이 곧 확인합니다."}</div>
               </div>
             </div>
-            <button className="ghost-btn" type="button" onClick={() => { setDone(null); setMessage(""); setName(""); setPhone(""); setEmail(""); }}>처음으로 돌아가기</button>
+            <button className="ghost-btn" type="button" onClick={() => { setDone(null); setMessage(""); setName(""); setPhone(""); setEmail(""); setConsent(true); }}>처음으로 돌아가기</button>
           </div>
         </div>
       </main>

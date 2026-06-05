@@ -35,7 +35,11 @@ export async function submitInquiry(username: string, input: InquiryInput): Prom
     const sent = await sendToSlack(page.slackWebhookUrl, buildSlackMessage(input, refNo));
     notifyStatus = sent ? "sent" : "failed";
   }
-  await prisma.lead.update({ where: { id: lead.id }, data: { notifyStatus } });
+  try {
+    await prisma.lead.update({ where: { id: lead.id }, data: { notifyStatus } });
+  } catch {
+    // non-fatal: lead is already persisted; notify status update is best-effort
+  }
 
   return { ok: true, refNo, className: input.className, name: input.name, phone: input.phone, notifyStatus };
 }
