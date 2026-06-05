@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>남궁서윤 · 댄스 클래스 문의 페이지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="image-slot.js"></script>
+<style>
+  :root{
+    --bg:#08080B;
+    --bg2:#0E0E13;
+    --surface:#141319;
+    --surface-2:#1B1A22;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.14);
+    --ink:#F6F5F8;
+    --muted:#9A98A6;
+    --faint:#6A6875;
+    --accent:#FF2D6B;
+    --accent-2:#8B5CF6;
+    --accent-soft:rgba(255,45,107,.14);
+    --radius:30px;
+    --font-disp:'Anton', sans-serif;
+    --font:'Pretendard', sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ===== Studio backdrop ===== */
+  .stage{
+    position:relative;
+    min-height:100vh;
+    padding:64px 40px 80px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .glow::before{
+    content:"";position:absolute;left:50%;top:8%;width:780px;height:780px;
+    transform:translateX(-50%);
+    background:radial-gradient(circle, rgba(255,45,107,.20), rgba(255,45,107,0) 62%);
+    filter:blur(8px);
+  }
+  .glow::after{
+    content:"";position:absolute;right:6%;bottom:0;width:620px;height:620px;
+    background:radial-gradient(circle, rgba(139,92,246,.16), rgba(139,92,246,0) 65%);
+  }
+  .grain{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ===== Page header (above mockups) ===== */
+  .doc-head{position:relative;z-index:2;width:100%;max-width:980px;margin-bottom:48px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;}
+  .doc-head .eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px;}
+  .doc-head h1{font-family:var(--font);font-weight:800;font-size:44px;line-height:1.02;letter-spacing:-.02em;}
+  .doc-head h1 span{color:var(--faint);font-weight:700;}
+  .doc-head p{color:var(--muted);font-size:14px;max-width:320px;text-align:right;line-height:1.6;}
+
+  /* ===== Phones row ===== */
+  .phones{position:relative;z-index:2;display:flex;gap:64px;align-items:flex-start;flex-wrap:wrap;justify-content:center;}
+  .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;}
+  .phone-tag{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--faint);font-weight:600;}
+  .phone-tag b{color:var(--accent);font-weight:700;}
+
+  .phone{
+    width:392px;
+    border-radius:54px;
+    padding:13px;
+    background:linear-gradient(160deg,#26242d,#0c0c10 60%);
+    box-shadow:0 2px 0 rgba(255,255,255,.06) inset, 0 50px 90px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.04);
+    position:relative;
+  }
+  .screen{
+    position:relative;
+    border-radius:42px;
+    background:linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+    overflow:hidden;
+    height:812px;
+  }
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:108px;height:30px;background:#000;border-radius:18px;z-index:40;}
+  .scroll{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* status bar */
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:16px 28px 6px;font-size:13px;font-weight:600;color:var(--ink);position:relative;z-index:30;}
+  .statusbar .ico{display:flex;gap:6px;align-items:center;}
+
+  /* marquee top strip */
+  .marquee{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:var(--accent);margin-top:6px;}
+  .marquee .track{display:inline-block;padding:7px 0;font-family:var(--font-disp);font-size:13px;letter-spacing:.18em;color:#0A0A0C;}
+  .marquee .track span{margin:0 18px;}
+
+  /* page body inside phone */
+  .page{padding:0 22px 28px;flex:1;}
+
+  /* ===== Profile header ===== */
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 6px;}
+  .iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);
+    display:flex;align-items:center;justify-content:center;color:var(--ink);}
+  .iconbtn svg{width:17px;height:17px;}
+
+  .profile{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px;}
+  .avatar-ring{position:relative;width:132px;height:132px;border-radius:50%;padding:3px;
+    background:conic-gradient(from 210deg,var(--accent),var(--accent-2),var(--accent));}
+  .avatar-ring image-slot{width:126px;height:126px;display:block;}
+  .live-dot{position:absolute;right:6px;bottom:8px;display:flex;align-items:center;gap:5px;
+    background:#0A0A0C;border:1px solid var(--line-strong);border-radius:999px;padding:4px 9px 4px 7px;font-size:10px;font-weight:700;letter-spacing:.04em;}
+  .live-dot i{width:6px;height:6px;border-radius:50%;background:#33D17A;box-shadow:0 0 0 3px rgba(51,209,122,.2);}
+
+  .stage-name{font-family:var(--font-disp);font-size:29px;letter-spacing:.03em;margin-top:18px;line-height:1;white-space:nowrap;}
+  .real-name{margin-top:9px;font-size:14px;color:var(--muted);font-weight:500;}
+  .real-name b{color:var(--ink);font-weight:600;}
+  .tagline{margin-top:4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+
+  .socials{display:flex;gap:12px;margin-top:20px;}
+  .social{width:46px;height:46px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface);
+    display:flex;align-items:center;justify-content:center;color:var(--ink);}
+  .social svg{width:21px;height:21px;}
+
+  /* ===== Cards ===== */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:18px;}
+  .card-label{display:flex;align-items:center;gap:9px;margin-bottom:16px;}
+  .card-label .kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  .card-label .line{flex:1;height:1px;background:var(--line);}
+  .card-label .ko{font-size:13px;color:var(--muted);font-weight:600;}
+
+  /* class options */
+  .opt{display:flex;gap:13px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line);
+    background:var(--bg2);margin-bottom:10px;cursor:pointer;transition:border-color .15s,background .15s;}
+  .opt:last-child{margin-bottom:0;}
+  .opt .radio{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:2px solid var(--faint);margin-top:2px;position:relative;transition:border-color .15s;}
+  .opt .txt h4{font-size:15px;font-weight:700;margin-bottom:3px;}
+  .opt .txt p{font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .opt .meta{margin-left:auto;font-size:11px;color:var(--faint);font-weight:600;white-space:nowrap;}
+  .opt.sel{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),rgba(255,45,107,.04));}
+  .opt.sel .radio{border-color:var(--accent);}
+  .opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent);}
+
+  /* form */
+  .field{margin-bottom:14px;}
+  .field:last-of-type{margin-bottom:0;}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;letter-spacing:.01em;}
+  .field label .req{color:var(--accent);margin-left:2px;}
+  .input,.textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:13px;
+    color:var(--ink);font-family:var(--font);font-size:14px;padding:13px 14px;outline:none;transition:border-color .15s;}
+  .input::placeholder,.textarea::placeholder{color:var(--faint);}
+  .textarea{min-height:84px;resize:none;line-height:1.5;}
+  .chip-fill{display:inline-flex;align-items:center;gap:7px;background:var(--accent-soft);border:1px solid rgba(255,45,107,.35);
+    color:#FF6E97;border-radius:11px;padding:11px 13px;font-size:13.5px;font-weight:600;}
+  .chip-fill svg{width:14px;height:14px;}
+
+  .agree{display:flex;align-items:center;gap:11px;margin-top:18px;padding:13px 14px;border-radius:13px;background:var(--bg2);border:1px solid var(--line);}
+  .agree .box{width:20px;height:20px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 20px;}
+  .agree .box svg{width:12px;height:12px;color:#0A0A0C;}
+  .agree p{font-size:12.5px;color:var(--muted);line-height:1.4;}
+  .agree p b{color:var(--ink);font-weight:600;}
+  .agree a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;margin-left:4px;white-space:nowrap;}
+
+  .cta{width:100%;margin-top:18px;border:none;border-radius:16px;padding:17px;cursor:pointer;
+    font-family:var(--font);font-size:15.5px;font-weight:700;color:#fff;
+    background:linear-gradient(100deg,var(--accent),#FF5C57);
+    box-shadow:0 12px 30px -10px rgba(255,45,107,.6);
+    display:flex;align-items:center;justify-content:center;gap:9px;}
+  .cta svg{width:18px;height:18px;}
+
+  .footer-link{text-align:center;margin-top:22px;font-size:11px;color:var(--faint);letter-spacing:.02em;}
+  .footer-link b{color:var(--muted);font-weight:600;}
+
+  /* ===== Completion screen ===== */
+  .done-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px 40px;position:relative;}
+  .burst{width:108px;height:108px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
+    background:radial-gradient(circle at 50% 40%, rgba(255,45,107,.30), rgba(255,45,107,0) 70%);}
+  .burst .core{width:80px;height:80px;border-radius:50%;background:linear-gradient(150deg,var(--accent),#FF5C57);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 16px 40px -12px rgba(255,45,107,.8);}
+  .burst .core svg{width:38px;height:38px;color:#fff;}
+  .spark{position:absolute;border-radius:2px;background:var(--accent);}
+  .done-screen h2{font-family:var(--font);font-weight:800;font-size:29px;margin-top:26px;letter-spacing:-.02em;line-height:1.15;}
+  .done-screen .sub{margin-top:14px;font-size:14px;color:var(--muted);line-height:1.65;max-width:280px;}
+  .done-screen .sub b{color:var(--ink);font-weight:600;}
+
+  .receipt{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 6px;margin-top:28px;text-align:left;}
+  .receipt .rrow{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px dashed var(--line);}
+  .receipt .rrow:last-child{border-bottom:none;}
+  .receipt .rk{font-size:12px;color:var(--faint);font-weight:600;}
+  .receipt .rv{font-size:13.5px;color:var(--ink);font-weight:600;}
+  .receipt .rv.accent{color:#FF6E97;}
+
+  .notify-card{width:100%;display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line-strong);
+    border-radius:16px;padding:14px;margin-top:16px;text-align:left;}
+  .notify-card .nb{width:34px;height:34px;border-radius:9px;background:#33D17A;display:flex;align-items:center;justify-content:center;flex:0 0 34px;}
+  .notify-card .nb svg{width:18px;height:18px;color:#0A0A0C;}
+  .notify-card .nt{font-size:12.5px;font-weight:700;margin-bottom:2px;}
+  .notify-card .nd{font-size:11.5px;color:var(--muted);line-height:1.45;}
+
+  .ghost-btn{width:100%;margin-top:22px;border:1px solid var(--line-strong);border-radius:16px;padding:16px;
+    background:transparent;color:var(--ink);font-family:var(--font);font-size:14.5px;font-weight:600;cursor:pointer;}
+
+  /* footer note */
+  .legend{position:relative;z-index:2;margin-top:56px;display:flex;gap:26px;flex-wrap:wrap;justify-content:center;color:var(--faint);font-size:12px;}
+  .legend span{display:flex;align-items:center;gap:8px;}
+  .legend i{width:9px;height:9px;border-radius:2px;}
+
+  @media(max-width:520px){
+    .stage{padding:40px 16px 56px;}
+    .phone{width:100%;max-width:392px;}
+    .doc-head h1{font-size:34px;}
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="grain"></div>
+
+<main class="stage">
+  <header class="doc-head">
+    <div>
+      <div class="eyebrow">Linkly · Class Sign-up Page</div>
+      <h1>남궁서윤<br><span>문의 페이지 시안</span></h1>
+    </div>
+    <p>방문자가 클래스를 고르고 문의를 남기면, 강사에게 <b style="color:#fff">실시간 알림</b>이 전송됩니다.</p>
+  </header>
+
+  <div class="phones">
+
+    <!-- ===================== PHONE 1 : MAIN ===================== -->
+    <div class="phone-wrap">
+      <div class="phone-tag"><b>01</b> &nbsp;프로필 · 클래스 신청</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="scroll">
+            <div class="statusbar">
+              <span>9:41</span>
+              <span class="ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="17"><path d="M1 9l2 2c5-5 13-5 18 0l2-2C16 2 8 2 1 9zm8 8l3 3 3-3c-1.6-1.6-4.3-1.6-6 0zm-4-4l2 2c2.8-2.8 7.2-2.8 10 0l2-2C17.6 9 6.4 9 5 13z"/></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" width="22"><rect x="2" y="7" width="18" height="10" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="9" width="13" height="6" rx="1.5"/><rect x="21" y="10" width="1.6" height="4" rx="1"/></svg>
+              </span>
+            </div>
+
+            <div class="marquee">
+              <div class="track" id="mq">
+                <span>★ SEOYUN DANCE STUDIO</span><span>★ POP · WAVE · CHOREO</span><span>★ SEOYUN DANCE STUDIO</span><span>★ POP · WAVE · CHOREO</span>
+              </div>
+            </div>
+
+            <div class="page">
+              <div class="topbar">
+                <div class="iconbtn" title="공유">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M12 3l-4 4M12 3l4 4"/><path d="M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6"/></svg>
+                </div>
+                <div class="iconbtn" title="알림">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+                </div>
+              </div>
+
+              <div class="profile">
+                <div class="avatar-ring">
+                  <image-slot id="seoyun-avatar" shape="circle" placeholder="프로필 사진" style="width:126px;height:126px"></image-slot>
+                  <div class="live-dot"><i></i>모집중</div>
+                </div>
+                <div class="stage-name">DANCER SEOYUN</div>
+                <div class="real-name">남궁서윤 · <b>댄스 클래스</b></div>
+                <div class="tagline">Official Class Sign-up</div>
+
+                <div class="socials">
+                  <a class="social" title="Instagram">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+                  </a>
+                  <a class="social" title="이메일 문의">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+                  </a>
+                </div>
+              </div>
+
+              <!-- class selection -->
+              <div class="card">
+                <div class="card-label">
+                  <span class="kicker">Class</span>
+                  <span class="line"></span>
+                  <span class="ko">클래스 선택</span>
+                </div>
+                <div class="opt sel">
+                  <div class="radio"></div>
+                  <div class="txt"><h4>개인레슨</h4><p>1:1 맞춤 안무·테크닉 · 일정 협의</p></div>
+                  <div class="meta">60분~</div>
+                </div>
+                <div class="opt">
+                  <div class="radio"></div>
+                  <div class="txt"><h4>단체레슨</h4><p>2인 이상 그룹 · 장르/난이도 선택</p></div>
+                  <div class="meta">90분~</div>
+                </div>
+                <div class="opt">
+                  <div class="radio"></div>
+                  <div class="txt"><h4>기타 문의</h4><p>공연·워크샵·안무 제작 등 자유 문의</p></div>
+                  <div class="meta">협의</div>
+                </div>
+              </div>
+
+              <!-- inquiry form -->
+              <div class="card">
+                <div class="card-label">
+                  <span class="kicker">Inquiry</span>
+                  <span class="line"></span>
+                  <span class="ko">문의 남기기</span>
+                </div>
+
+                <div class="field">
+                  <label>신청 클래스</label>
+                  <div class="chip-fill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                    개인레슨
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>문의 내용 <span class="req">*</span></label>
+                  <div class="textarea">원하는 장르, 희망 일정, 인원, 수업 경험 등을 자유롭게 적어주세요.</div>
+                </div>
+
+                <div class="field">
+                  <label>이름 <span class="req">*</span></label>
+                  <div class="input" style="color:var(--faint)">이름을 입력해주세요</div>
+                </div>
+                <div class="field">
+                  <label>연락처 <span class="req">*</span></label>
+                  <div class="input" style="color:var(--faint)">010-0000-0000</div>
+                </div>
+                <div class="field">
+                  <label>이메일</label>
+                  <div class="input" style="color:var(--faint)">name@email.com</div>
+                </div>
+
+                <div class="agree">
+                  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+                  <p><b>개인정보 수집·이용</b>에 동의합니다.<a href="#">자세히</a></p>
+                </div>
+
+                <button class="cta">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                  문의 보내기
+                </button>
+              </div>
+
+              <div class="footer-link"><b>Powered by Linkly</b> · linkly.me/seoyun</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PHONE 2 : DONE ===================== -->
+    <div class="phone-wrap">
+      <div class="phone-tag"><b>02</b> &nbsp;제출 완료</div>
+      <div class="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="scroll">
+            <div class="statusbar">
+              <span>9:42</span>
+              <span class="ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="17"><path d="M1 9l2 2c5-5 13-5 18 0l2-2C16 2 8 2 1 9zm8 8l3 3 3-3c-1.6-1.6-4.3-1.6-6 0zm-4-4l2 2c2.8-2.8 7.2-2.8 10 0l2-2C17.6 9 6.4 9 5 13z"/></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" width="22"><rect x="2" y="7" width="18" height="10" rx="3" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="4" y="9" width="13" height="6" rx="1.5"/><rect x="21" y="10" width="1.6" height="4" rx="1"/></svg>
+              </span>
+            </div>
+
+            <div class="done-screen">
+              <div class="burst">
+                <span class="spark" style="width:5px;height:14px;top:-2px;left:18px;transform:rotate(20deg);opacity:.9"></span>
+                <span class="spark" style="width:5px;height:11px;top:6px;right:6px;background:var(--accent-2);transform:rotate(-30deg)"></span>
+                <span class="spark" style="width:4px;height:10px;bottom:4px;left:6px;background:var(--accent-2);transform:rotate(40deg)"></span>
+                <span class="spark" style="width:5px;height:13px;bottom:0;right:18px;transform:rotate(-15deg);opacity:.85"></span>
+                <div class="core">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                </div>
+              </div>
+
+              <h2>문의가<br>전송되었어요!</h2>
+              <p class="sub"><b>남궁서윤</b> 강사님께 실시간으로 전달됐어요.<br>보통 <b>24시간 이내</b>에 답변을 드려요.</p>
+
+              <div class="receipt">
+                <div class="rrow"><span class="rk">신청 클래스</span><span class="rv accent">개인레슨</span></div>
+                <div class="rrow"><span class="rk">이름</span><span class="rv">홍길동</span></div>
+                <div class="rrow"><span class="rk">연락처</span><span class="rv">010-1234-5678</span></div>
+                <div class="rrow"><span class="rk">접수 번호</span><span class="rv">#SY-2406</span></div>
+              </div>
+
+              <div class="notify-card">
+                <div class="nb">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </div>
+                <div>
+                  <div class="nt">강사에게 알림 발송 완료</div>
+                  <div class="nd">새 문의가 강사님의 Slack / 카카오톡으로 즉시 전송되었습니다.</div>
+                </div>
+              </div>
+
+              <button class="ghost-btn">처음으로 돌아가기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>Primary · Electric Magenta</span>
+    <span><i style="background:var(--accent-2)"></i>Accent · Violet</span>
+    <span><i style="background:var(--surface);outline:1px solid var(--line)"></i>Surface</span>
+    <span><i style="background:#33D17A"></i>실시간 알림</span>
+  </div>
+</main>
+
+</body>
+</html>
