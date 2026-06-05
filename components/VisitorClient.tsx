@@ -56,7 +56,7 @@ export default function VisitorClient(props: Props) {
     const key = `viewed:${props.username}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
-    recordView(props.username);
+    recordView(props.username).catch(() => {});
   }, [props.username]);
 
   function onShare() {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OWNER_USERNAME } from "@/lib/constants";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,7 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin">편집</Link>
         <Link href="/admin/settings">설정</Link>
         <Link href="/admin/leads">리드</Link>
-        <Link href="/seoyun" target="_blank">방문자 페이지 ↗</Link>
+        <Link href={`/${OWNER_USERNAME}`} target="_blank">방문자 페이지 ↗</Link>
       </nav>
       {children}
     </div>
