@@ -17,7 +17,7 @@ export async function savePage(_prev: ActionState, formData: FormData): Promise<
   const snsLinks = String(formData.get("snsLinks") ?? "[]");
   const classItems = String(formData.get("classItems") ?? "[]");
 
-  if (!stageName || !displayName) return { ok: false, message: "표시 이름은 필수입니다." };
+  if (!stageName || !displayName) return { ok: false, message: "Stage Name과 표시 이름은 필수입니다." };
   try {
     JSON.parse(snsLinks);
     JSON.parse(classItems);
