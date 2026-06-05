@@ -51,3 +51,7 @@ next-env.d.ts
 
 # playwright mcp artifacts
 /.playwright-mcp
+
+# tooling state (bkit / oh-my-claudecode)
+/.bkit
+/.omc
