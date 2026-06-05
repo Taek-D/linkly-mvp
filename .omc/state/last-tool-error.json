@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"Start-Sleep -Seconds 8; Get-Content \\\"C:\\\\Users\\\\PC\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E-----------------\\\\c635ebec-5ebc-4f65-b024-6e5c258d03d2\\\\tasks\\\\bf0ur0hlh.output\\\"\",\"description\":\"Wait ...",
+  "error": "Exit code 127\n/usr/bin/bash: line 6: Start-Sleep: command not found\n/usr/bin/bash: line 6: Get-Content: command not found",
+  "timestamp": "2026-06-05T16:15:41.798Z",
+  "retry_count": 1
+}
