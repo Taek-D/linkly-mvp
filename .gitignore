@@ -48,3 +48,6 @@ next-env.d.ts
 
 # prisma generated client (build artifact, regenerated from schema)
 /lib/generated
+
+# playwright mcp artifacts
+/.playwright-mcp

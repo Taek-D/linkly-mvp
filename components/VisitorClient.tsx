@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import type { ClassItem, SnsLink } from "@/lib/types";
+import { useState, useEffect } from "react";
+import type { ClassItem, SnsLink, InquiryInput } from "@/lib/types";
+import { submitInquiry, recordView, type SubmitResult } from "@/app/actions/inquiry";
 
 type Props = {
   username: string;
@@ -47,6 +48,16 @@ export default function VisitorClient(props: Props) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(true);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState<Extract<SubmitResult, { ok: true }> | null>(null);
+
+  useEffect(() => {
+    const key = `viewed:${props.username}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    recordView(props.username);
+  }, [props.username]);
 
   function onShare() {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -56,10 +67,58 @@ export default function VisitorClient(props: Props) {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // Task 6에서 제출 로직 연결
+    setSubmitting(true);
+    const input: InquiryInput = {
+      className: selected,
+      message,
+      name,
+      phone,
+      email: email.trim() || undefined,
+      consent,
+    };
+    const res = await submitInquiry(props.username, input);
+    setSubmitting(false);
+    if (res.ok) {
+      setDone(res);
+      window.scrollTo(0, 0);
+    } else {
+      setFieldErrors(res.errors as Record<string, string>);
+    }
   }
 
   const marqueeRun = `★ ${marqueeText} `.repeat(2);
+
+  if (done) {
+    return (
+      <main className="app">
+        <div className="page-body">
+          <div className="done-screen">
+            <div className="burst">
+              <div className="core">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+              </div>
+            </div>
+            <h2>문의가<br />전송되었어요!</h2>
+            <p className="sub"><b>{props.displayName}</b> 강사님께 실시간으로 전달됐어요.<br />보통 <b>24시간 이내</b>에 답변을 드려요.</p>
+            <div className="receipt">
+              <div className="rrow"><span className="rk">신청 클래스</span><span className="rv accent">{done.className}</span></div>
+              <div className="rrow"><span className="rk">이름</span><span className="rv">{done.name}</span></div>
+              <div className="rrow"><span className="rk">연락처</span><span className="rv">{done.phone}</span></div>
+              <div className="rrow"><span className="rk">접수 번호</span><span className="rv">{done.refNo}</span></div>
+            </div>
+            <div className="notify-card">
+              <div className="nb"><IconSend /></div>
+              <div>
+                <div className="nt">{done.notifyStatus === "sent" ? "강사에게 알림 발송 완료" : "문의 접수 완료"}</div>
+                <div className="nd">{done.notifyStatus === "sent" ? "새 문의가 강사님의 Slack으로 즉시 전송되었습니다." : "문의가 접수되었습니다. 강사님이 곧 확인합니다."}</div>
+              </div>
+            </div>
+            <button className="ghost-btn" type="button" onClick={() => { setDone(null); setMessage(""); setName(""); setPhone(""); setEmail(""); }}>처음으로 돌아가기</button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="app">
@@ -124,31 +183,37 @@ export default function VisitorClient(props: Props) {
           <div className="field">
             <label>신청 클래스</label>
             <div className="chip-fill"><IconCheck />{selected || "클래스를 선택해주세요"}</div>
+            {fieldErrors.className && <p className="err">{fieldErrors.className}</p>}
           </div>
 
           <div className="field">
             <label>문의 내용 <span className="req">*</span></label>
             <textarea className="textarea" placeholder="원하는 장르, 희망 일정, 인원, 수업 경험 등을 자유롭게 적어주세요." value={message} onChange={(e) => setMessage(e.target.value)} />
+            {fieldErrors.message && <p className="err">{fieldErrors.message}</p>}
           </div>
           <div className="field">
             <label>이름 <span className="req">*</span></label>
             <input className="input" placeholder="이름을 입력해주세요" value={name} onChange={(e) => setName(e.target.value)} />
+            {fieldErrors.name && <p className="err">{fieldErrors.name}</p>}
           </div>
           <div className="field">
             <label>연락처 <span className="req">*</span></label>
             <input className="input" placeholder="010-0000-0000" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            {fieldErrors.phone && <p className="err">{fieldErrors.phone}</p>}
           </div>
           <div className="field">
             <label>이메일</label>
             <input className="input" placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            {fieldErrors.email && <p className="err">{fieldErrors.email}</p>}
           </div>
 
           <button type="button" className="agree" onClick={() => setConsent((v) => !v)}>
             <span className={`box${consent ? "" : " off"}`}><IconCheck /></span>
             <p><b>개인정보 수집·이용</b>에 동의합니다.</p>
           </button>
+          {fieldErrors.consent && <p className="err">{fieldErrors.consent}</p>}
 
-          <button className="cta" type="submit"><IconSend />문의 보내기</button>
+          <button className="cta" type="submit" disabled={submitting}><IconSend />{submitting ? "전송 중…" : "문의 보내기"}</button>
         </form>
 
         <div className="footer-link"><b>Powered by Linkly</b> · linkly.me/{props.username}</div>
