@@ -3,6 +3,15 @@ import { prisma } from "@/lib/db";
 import type { ClassItem, SnsLink } from "@/lib/types";
 import VisitorClient from "@/components/VisitorClient";
 
+function safeArray<T>(json: string): T[] {
+  try {
+    const v = JSON.parse(json);
+    return Array.isArray(v) ? (v as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function VisitorPage({
   params,
 }: {
@@ -12,8 +21,8 @@ export default async function VisitorPage({
   const page = await prisma.page.findUnique({ where: { username } });
   if (!page) notFound();
 
-  const classItems = JSON.parse(page.classItems) as ClassItem[];
-  const snsLinks = JSON.parse(page.snsLinks) as SnsLink[];
+  const classItems = safeArray<ClassItem>(page.classItems);
+  const snsLinks = safeArray<SnsLink>(page.snsLinks);
 
   return (
     <VisitorClient

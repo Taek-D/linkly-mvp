@@ -19,8 +19,11 @@ export async function savePage(_prev: ActionState, formData: FormData): Promise<
 
   if (!stageName || !displayName) return { ok: false, message: "Stage Name과 표시 이름은 필수입니다." };
   try {
-    JSON.parse(snsLinks);
-    JSON.parse(classItems);
+    const sns = JSON.parse(snsLinks);
+    const items = JSON.parse(classItems);
+    if (!Array.isArray(sns) || !Array.isArray(items)) {
+      return { ok: false, message: "SNS/클래스는 JSON 배열([...]) 형식이어야 합니다." };
+    }
   } catch {
     return { ok: false, message: "SNS/클래스 JSON 형식이 올바르지 않습니다." };
   }

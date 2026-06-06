@@ -19,8 +19,10 @@ export default async function AdminLeadsPage() {
     include: { leads: { orderBy: { createdAt: "desc" } } },
   });
   const totalLeads = page.leads.length;
-  const totalViews = await prisma.pageView.count({ where: { pageId: page.id } });
-  const todayViews = await prisma.pageView.count({ where: { pageId: page.id, createdAt: { gte: startOfToday() } } });
+  const [totalViews, todayViews] = await Promise.all([
+    prisma.pageView.count({ where: { pageId: page.id } }),
+    prisma.pageView.count({ where: { pageId: page.id, createdAt: { gte: startOfToday() } } }),
+  ]);
 
   return (
     <div>

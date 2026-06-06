@@ -2,7 +2,9 @@ import { prisma } from "@/lib/db";
 import { OWNER_USERNAME } from "@/lib/constants";
 
 function cell(v: string): string {
-  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  // CSV formula injection guard: neutralize values starting with = + - @ tab CR
+  const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export async function GET() {
